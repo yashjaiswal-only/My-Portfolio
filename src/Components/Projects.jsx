@@ -14,6 +14,7 @@ const Projects = () => (
             <div className="card-links">
               <a href={project.live} target="_blank" rel="noreferrer" aria-label={`${project.name} live demo`}>Live demo <Icon name="external" /></a>
               <a href={project.code} target="_blank" rel="noreferrer" aria-label={`${project.name} source code`}>Source code <Icon name="github" /></a>
+              {project.api && <a href={project.api} target="_blank" rel="noreferrer" aria-label={`${project.name} backend code`}>Backend code <Icon name="github" /></a>}
             </div>
           </div>
           <div className="shot">

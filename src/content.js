@@ -81,11 +81,12 @@ export const projects = [
   {
     id: 'fashify',
     name: 'Fashify Shop',
-    text: 'A full-stack store where sellers list products and shoppers buy them, with JWT sign-in, wishlist, cart, orders, profile updates and PayPal checkout.',
-    tech: ['React', 'Node.js', 'MongoDB', 'JWT', 'Material UI', 'Firebase', 'PayPal API'],
+    text: 'A full-stack store with sign-in, wishlist, cart, order tracking and printable invoices. Its Express API prices every order itself and marks it paid only once PayPal confirms the exact amount, so totals can\'t be changed in the browser.',
+    tech: ['React', 'Redux Toolkit', 'Node.js', 'Express', 'MongoDB', 'JWT', 'PayPal API'],
     live: 'https://fashify-client.netlify.app/',
     code: 'https://github.com/yashjaiswal-only/Fashify_client',
-    image: fashify, height: 2744, alt: 'Fashify Shop home page with a summer sale banner and product categories',
+    api: 'https://github.com/yashjaiswal-only/Fashify_backend',
+    image: fashify, height: 2730, alt: 'Fashify Shop home page with a sale banner, product categories and clothes',
   },
   {
     id: 'banking',
