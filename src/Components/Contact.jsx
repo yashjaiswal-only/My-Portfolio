@@ -1,158 +1,68 @@
-import React, { useState } from 'react'
-import styled from 'styled-components'
-import {mobile} from './mobile'
-import SocialIcons from './SocialIcons.jsx';
+import { useState } from 'react'
+import { email, phone, socials } from '../content'
+import Icon from './Icon'
 
-// ${mobile({
-const Container=styled.div`
-    display: flex;
-    justify-content: space-around;
-    padding:80px;
-    ${mobile({
-      flexDirection:'column',
-      padding:'30px'
-    })}
-    /* background-color: #e3edf7; */
+// Apps Script attached to the "Portfolio messages" Google Sheet; it adds one row per message
+const FORM_URL = 'https://script.google.com/macros/s/AKfycbwLCMRExq2PDSaUSgmzDUoe3T_0_CKG2nM328dzhCEYIeRPa3nvsmIcGn1rkgqSe6A/exec'
 
-    `
-const Left=styled.div`
-    flex-basis:35%;
-    display: flex;
-    flex-direction: column; 
-    justify-content: space-around;
-    >h1{
-      font-size:2.6rem;
-      ${mobile({
-        fontSize:'30px',
-      })}
-    }
-    >div{
-      display: flex;
-      align-items: center;
-      >p{
-          margin:1rem;
-          font-size:1.5rem;
-          ${mobile({
-            fontSize:'1rem',
-          })}
-      }
-      
-    }
-`
-const Right=styled.div`
-  flex-basis:60%;
-    >form{
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-      width:100%;
-      >input,textarea{
-        width:100%;
-        margin:15px 0px;
-        padding:15px;
-        background-color: #262626;
-        border:none;
-        outline:none;
-        color:white;
-        font-size:18px;
-        border-radius:6px;
-      }
-      >textarea{
-        width:100%;
-      }
-    }
-    `
-const Submit=styled.button`
-  cursor:pointer;
-  background-color: red;
-  width:30%;
-  color:white;
-  font-weight:600;
-  font-size:1.5rem;
-  padding:0.6rem 0;
-  outline:none;
-  &:disabled{
-    color:#dccbcb;
-    cursor:not-allowed;
-  }
-  ${mobile({
-      width:'50%',
-      margin:'0',
-      padding:'0.2rem',
-      fontSize:'1.2rem',
-      borderRadius:'2px'
-    })}
-    
-  `
-const Button=styled.button`
-  cursor:pointer;
-  margin:2rem 0rem;
-  width:60%;  
-  padding:1rem 0;
-  background-color: red;
-  color:white;
-  font-weight:600;
-  font-size:1.5rem;
-  outline:none;
-  ${mobile({
-    width:'50%',
-    margin:'0',
-    padding:'0.2rem',
-    fontSize:'1.2rem',
-    borderRadius:'2px'
-  })}
-`
+const messages = {
+  idle: '',
+  sending: '',
+  sent: "Message sent. Thanks, I'll get back to you.",
+  failed: `That didn't send. Please email me at ${email} instead.`,
+}
+
 const Contact = () => {
-  const [sending,setSending]=useState(false);
+  const [state, setState] = useState('idle')
 
-  const scriptURL = 'https://script.google.com/macros/s/AKfycbwzbXuLxMm9zucxPq9QtboTLrionvPBCV5s7ZZGdW323thNF04nSjWe83WJY1FKNxw0_g/exec'
-  
-  const onsubmit=(e)=>{
-      setSending(true);
-      e.preventDefault();
-      console.log(e);
-      const form = document.forms['submit-to-google-sheet']
-      const msg=document.getElementById('msg');
-      console.log(msg)
-
-        fetch(scriptURL, { method: 'POST', body: new FormData(form)})
-          .then(response => {
-            msg.innerHTML="Messsge sent Successfully";
-            setSending(false);
-            setTimeout(()=>msg.innerHTML="",5000);
-            form.reset();
-          })
-          .catch(error => console.error('Error!', error.message))
+  const submit = async event => {
+    event.preventDefault()
+    const form = event.currentTarget
+    setState('sending')
+    try {
+      const response = await fetch(FORM_URL, { method: 'POST', body: new FormData(form) })
+      const result = await response.json()
+      if (!result.ok) throw new Error('The message was not saved')
+      form.reset()
+      setState('sent')
+    } catch {
+      setState('failed')
     }
+  }
 
   return (
-    <>
-    <Container id="contact">
-      <Left>
-        <h1>Contact Me</h1>
-        <div><i className="fa-solid fa-envelope"/><p><a href='mailto:yashjaiswalonly@gmail.com'>yashjaiswalonly@gmail.com</a></p></div>
-        <div><i className="fa-solid fa-phone"></i><p><a href='tel:8130060493'>8130060493</a></p></div>
-        <Button>
-          <a target="_blank" href="https://drive.google.com/file/d/18drpXpbjTUCy9FOzWQFptdHANU5P89yM/view?usp=sharing" title="My Resume">Download CV</a>
-        </Button>
-      </Left>
-      <Right>
-        <form name='submit-to-google-sheet' onSubmit={onsubmit}>
-            <input type='text' name ="Name" placeholder="Your Name" required />
-            <input type='email' name ="email" placeholder="Your Email" required />
-            <textarea name="Message" rows="6" placeholder='Your Message'/>
-            
-        <Submit disabled={sending}>{sending?'Sending':'Submit'}</Submit>
+    <section id="contact" className="contact">
+      <div className="wrap contact-grid">
+        <div data-reveal>
+          <h2>Let's build something worth checking into</h2>
+          <p className="lead">Have a role, a project or a hard backend problem? I'd like to hear about it.</p>
+          <a className="email" href={`mailto:${email}`}>{email}</a>
+          <div className="actions">
+            {socials.slice(1, 2).concat(socials[0]).map(({ icon, name, href }) => (
+              <a className="button" key={name} href={href} target="_blank" rel="noreferrer"><Icon name={icon} /> {name}</a>
+            ))}
+            <a className="button quiet" href={`tel:+91${phone}`}>+91 {phone}</a>
+          </div>
+        </div>
+        <form onSubmit={submit} data-reveal style={{ '--delay': '100ms' }}>
+          <label>Name<input type="text" name="Name" autoComplete="name" required /></label>
+          <label>Email<input type="email" name="email" autoComplete="email" required /></label>
+          <label>Message<textarea name="Message" rows="5" /></label>
+          <button className="button primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send message'}</button>
+          <p role="status">{messages[state]}</p>
         </form>
-        <span id='msg'></span>
-      </Right>
-
-    </Container>
-    <SocialIcons/>
-    </>
-
-
+      </div>
+      <footer className="wrap">
+        <p>© {new Date().getFullYear()} Yash Jaiswal</p>
+        <ul className="socials">
+          {socials.map(({ icon, name, href }) => (
+            <li key={name}><a href={href} target="_blank" rel="noreferrer" aria-label={name} title={name}><Icon name={icon} /></a></li>
+          ))}
+        </ul>
+        <a href="#home">Back to top</a>
+      </footer>
+    </section>
   )
 }
 
-export default Contact;
+export default Contact
